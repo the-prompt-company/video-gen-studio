@@ -8,6 +8,7 @@ import { FAMILIES, FAMILY_IDS, modelLine, type Mode } from "@/lib/catalog";
 import { GENERATION_STATUSES } from "@/lib/generation-status";
 import { Button, Card, Select, Empty } from "@/components/ui";
 import { StatusBadge } from "@/components/StatusBadge";
+import { ResultDownload } from "@/components/ResultDownload";
 import { useErrorText } from "@/i18n/errors";
 import { dateTime, usd } from "@/i18n/format";
 import { api } from "./AdminPanels";
@@ -106,7 +107,8 @@ export function LogsPanel() {
                 <th className="py-2 pr-3 font-medium">{t("field.model")}</th>
                 <th className="py-2 pr-3 font-medium">{t("field.prompt")}</th>
                 <th className="py-2 pr-3 text-right font-medium">{t("field.duration")}</th>
-                <th className="py-2 text-right font-medium">{t("field.cost")}</th>
+                <th className="py-2 pr-3 text-right font-medium">{t("field.cost")}</th>
+                <th className="py-2 text-right font-medium">{tGeneration("download")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -118,7 +120,16 @@ export function LogsPanel() {
                   <td className="whitespace-nowrap py-2 pr-3 text-foreground-2">{modelLine(g.modelId, modeName)}</td>
                   <td className="max-w-[280px] truncate py-2 pr-3 text-foreground-2">{g.prompt || "—"}</td>
                   <td className="py-2 pr-3 text-right tabular-nums text-muted">{t("seconds", { seconds: String(g.durationS) })}</td>
-                  <td className="py-2 text-right tabular-nums">{usd(format, g.costUsd)}</td>
+                  <td className="py-2 pr-3 text-right tabular-nums">{usd(format, g.costUsd)}</td>
+                  <td className="whitespace-nowrap py-2 text-right" onClick={(e) => e.stopPropagation()}>
+                    {(g.image ?? g.video) ? (
+                      <ResultDownload id={g.id} className="text-xs text-accent-soft hover:underline disabled:opacity-50">
+                        {tGeneration("download")}
+                      </ResultDownload>
+                    ) : (
+                      <span className="text-subtle">—</span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -150,7 +161,14 @@ export function LogsPanel() {
               <dt>{t("field.cost")}</dt><dd className="text-foreground-2">{usd(format, open.costUsd)} ({t("seconds", { seconds: String(open.durationS) })})</dd>
               {open.reason && (<><dt>{t("field.error")}</dt><dd className="break-words text-rose-300">{errorText(open.reason)}</dd></>)}
             </dl>
-            <div className="text-right"><Button variant="outline" size="sm" onClick={() => setOpen(null)}>{tCommon("close")}</Button></div>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {(open.image ?? open.video) && (
+                <ResultDownload id={open.id} className="inline-flex h-9 items-center justify-center rounded-full bg-accent px-4 text-xs font-medium text-background transition hover:bg-accent-hover disabled:opacity-50">
+                  {tGeneration("download")}
+                </ResultDownload>
+              )}
+              <Button variant="outline" size="sm" onClick={() => setOpen(null)}>{tCommon("close")}</Button>
+            </div>
           </div>
         </div>
       )}
